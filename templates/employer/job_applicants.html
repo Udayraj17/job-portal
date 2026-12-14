@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Applicants - {{ job['title'] }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="h3 section-title mb-1">Applicants for {{ job['title'] }}</h1>
+            <p class="text-muted small mb-0">{{ job['company_name'] }} &bull; {{ job['location'] }} &bull; {{ applicants|length }} applicant{{ 's' if applicants|length != 1 else '' }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <form method="GET" class="d-flex gap-2">
+                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    {% for st in ['Pending', 'Reviewed', 'Shortlisted', 'Accepted', 'Rejected'] %}
+                        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            <a href="{{ url_for('employer.dashboard') }}" class="btn btn-sm btn-outline-navy">Dashboard</a>
+        </div>
+    </div>
+
+    {% if applicants %}
+        <div class="portal-card p-4">
+            <div class="table-responsive">
+                <table class="table table-hover table-navy align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Location &amp; Experience</th>
+                            <th>Skills</th>
+                            <th>Status</th>
+                            <th>Applied On</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applicants %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-navy">{{ app['applicant_name'] }}</div>
+                                    <div class="small text-muted">{{ app['applicant_email'] }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ app['applicant_location'] or 'N/A' }}</div>
+                                    <div class="text-muted">{{ app['applicant_experience'] or 'Not specified' }}</div>
+                                </td>
+                                <td>
+                                    {% for skill in (app['applicant_skills']|split_skills)[:3] %}
+                                        <span class="skill-pill">{{ skill }}</span>
+                                    {% else %}
+                                        <span class="small text-muted">Not listed</span>
+                                    {% endfor %}
+                                </td>
+                                <td><span class="badge {{ app['status']|status_badge }}">{{ app['status'] }}</span></td>
+                                <td class="small text-muted">{{ app['applied_at'].strftime('%Y-%m-%d') if app['applied_at'] is not string else app['applied_at'][:10] }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('employer.application_detail', app_id=app['id']) }}" class="btn btn-sm btn-navy">
+                                        View &amp; Update Status
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="portal-card p-5 text-center">
+            <i class="bi bi-person-x fs-1 text-muted mb-3 d-block"></i>
+            <h4 class="fw-bold text-navy">No Applicants Yet</h4>
+            <p class="text-muted mb-0">No candidates match the selected filter for this job vacancy.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

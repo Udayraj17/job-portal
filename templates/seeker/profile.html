@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 section-title mb-1">Job Seeker Profile</h1>
+                    <p class="text-muted small mb-0">Keep your skills, education, and resume link up to date for employers.</p>
+                </div>
+                <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-sm btn-outline-navy">Back to Dashboard</a>
+            </div>
+
+            <div class="portal-card p-4 p-md-5">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ form.full_name.label(class="form-label fw-medium") }}
+                            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else "")) }}
+                            {% for err in form.full_name.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Email Address</label>
+                            <input type="text" class="form-control bg-light" value="{{ g.user['email'] }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.phone.label(class="form-label fw-medium") }}
+                            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+91-9876543210") }}
+                            {% for err in form.phone.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.location.label(class="form-label fw-medium") }}
+                            {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else ""), placeholder="City, Country") }}
+                            {% for err in form.location.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.education.label(class="form-label fw-medium") }}
+                            {{ form.education(class="form-control" + (" is-invalid" if form.education.errors else ""), placeholder="e.g., B.E. Computer Science") }}
+                            {% for err in form.education.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.experience.label(class="form-label fw-medium") }}
+                            {{ form.experience(class="form-control" + (" is-invalid" if form.experience.errors else ""), placeholder="e.g., 1 Year / Fresher") }}
+                            {% for err in form.experience.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.skills.label(class="form-label fw-medium") }}
+                            {{ form.skills(class="form-control" + (" is-invalid" if form.skills.errors else ""), placeholder="Python, Flask, SQL, JavaScript, Bootstrap") }}
+                            {% for err in form.skills.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.resume_url.label(class="form-label fw-medium") }}
+                            {{ form.resume_url(class="form-control" + (" is-invalid" if form.resume_url.errors else ""), placeholder="https://github.com/username or Google Drive link") }}
+                            {% for err in form.resume_url.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.bio.label(class="form-label fw-medium") }}
+                            {{ form.bio(class="form-control" + (" is-invalid" if form.bio.errors else ""), rows="4", placeholder="Summarize your strengths, academic projects, or career goals...") }}
+                            {% for err in form.bio.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12 mt-3">
+                            {{ form.submit(class="btn btn-navy px-4") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

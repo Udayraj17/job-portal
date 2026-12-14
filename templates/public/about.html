@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="portal-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-2">About CareerConnect</span>
+                <h1 class="h2 section-title mb-3">Bridging Talent and Opportunity with Simplicity</h1>
+                <p class="text-muted">
+                    CareerConnect (Simple Job Portal) is a full-stack web application designed to streamline online recruitment. Traditional hiring workflows often suffer from scattered spreadsheets, opaque application tracking, and slow communication. Our platform replaces that friction with an intuitive, role-based portal backed by structured relational storage.
+                </p>
+                <p class="text-muted mb-0">
+                    Developed as part of the Software Engineering &amp; Project Management (SEPM) AAT-2 initiative (Topic 51), the system demonstrates clean MVC-style separation, secure authentication, input validation, and responsive UI engineering.
+                </p>
+            </div>
+            <div class="col-lg-4">
+                <div class="p-4 rounded-4 bg-navy text-white">
+                    <h5 class="fw-bold mb-3">Platform Pillars</h5>
+                    <ul class="list-unstyled d-grid gap-2 small mb-0">
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Role-based Seeker &amp; Employer Dashboards</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Duplicate Application Prevention</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Real-time Application Status Tracking</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Password Hashing &amp; CSRF Protection</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Persistent SQLite Relational Database</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="portal-card p-4 h-100">
+                <h4 class="h5 fw-bold text-navy mb-2"><i class="bi bi-person-badge text-primary me-2"></i>For Job Seekers</h4>
+                <p class="small text-muted mb-3">
+                    Create a comprehensive candidate profile, discover opportunities filtered by location, category, and job type, apply in one click, and follow every stage of your application review.
+                </p>
+                <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-sm btn-outline-navy">Explore Open Jobs</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="portal-card p-4 h-100">
+                <h4 class="h5 fw-bold text-navy mb-2"><i class="bi bi-building-check text-primary me-2"></i>For Employers</h4>
+                <p class="small text-muted mb-3">
+                    Publish new job vacancies, update or close listings anytime, inspect candidate profiles and cover letters, and communicate hiring decisions with clear status updates and notes.
+                </p>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-navy">Register as Employer</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

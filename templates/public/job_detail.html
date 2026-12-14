@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}{{ job['title'] }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ url_for('public.home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('public.browse_jobs') }}">Jobs</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ job['title'] }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Job Details -->
+        <div class="col-lg-8">
+            <div class="portal-card p-4 p-md-5 mb-4">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="company-avatar" style="width: 58px; height: 58px; font-size: 1.4rem;">
+                            {{ job['company_name'][0]|upper }}
+                        </div>
+                        <div>
+                            <h1 class="h3 section-title mb-1">{{ job['title'] }}</h1>
+                            <div class="text-muted fw-medium">
+                                {{ job['company_name'] }} &bull; {{ job['location'] }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">{{ job['job_type'] }}</span>
+                        <span class="badge {{ job['status']|status_badge }} px-3 py-2">{{ job['status'] }}</span>
+                    </div>
+                </div>
+
+                <div class="row g-3 p-3 rounded-3 bg-light mb-4 small">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="text-muted">Salary / Stipend</div>
+                        <div class="fw-semibold text-navy">{{ job['salary_range'] }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="text-muted">Experience</div>
+                        <div class="fw-semibold text-navy">{{ job['experience_level'] }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="text-muted">Category</div>
+                        <div class="fw-semibold text-navy">{{ job['category'] }}</div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="text-muted">Deadline</div>
+                        <div class="fw-semibold text-navy">{{ job['deadline'] or 'Open until filled' }}</div>
+                    </div>
+                </div>
+
+                <h2 class="h5 fw-bold text-navy mb-2">Job Description</h2>
+                <p class="text-secondary mb-4" style="white-space: pre-line;">{{ job['description'] }}</p>
+
+                <h2 class="h5 fw-bold text-navy mb-2">Qualifications &amp; Requirements</h2>
+                <p class="text-secondary mb-4" style="white-space: pre-line;">{{ job['requirements'] }}</p>
+
+                <h2 class="h5 fw-bold text-navy mb-2">Required Skills</h2>
+                <div class="mb-2">
+                    {% for skill in job['skills_required']|split_skills %}
+                        <span class="skill-pill">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Application Section -->
+            <div class="portal-card p-4 p-md-5" id="apply-section">
+                {% if not g.user %}
+                    <div class="text-center py-3">
+                        <h3 class="h5 fw-bold text-navy mb-2">Interested in this role?</h3>
+                        <p class="text-muted small mb-3">Sign in or create a Job Seeker account to submit your application.</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-navy px-4">Sign In to Apply</a>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-navy px-4">Register</a>
+                        </div>
+                    </div>
+                {% elif g.user['role'] == 'employer' %}
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        You are signed in as an <strong>Employer</strong>.
+                        {% if g.user['id'] == job['employer_id'] %}
+                            <a href="{{ url_for('employer.job_applicants', job_id=job['id']) }}" class="alert-link ms-1">View Applicants for this Job</a>
+                            or
+                            <a href="{{ url_for('employer.edit_job', job_id=job['id']) }}" class="alert-link">Edit Vacancy</a>.
+                        {% else %}
+                            Only Job Seeker accounts can submit applications.
+                        {% endif %}
+                    </div>
+                {% elif existing_application %}
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <h3 class="h5 fw-bold text-success mb-1"><i class="bi bi-check-circle-fill me-2"></i>Application Submitted</h3>
+                            <p class="small text-muted mb-0">
+                                Current Status: <span class="badge {{ existing_application['status']|status_badge }}">{{ existing_application['status'] }}</span>
+                            </p>
+                        </div>
+                        <a href="{{ url_for('seeker.applications') }}" class="btn btn-outline-navy btn-sm">Track in My Applications</a>
+                    </div>
+                {% elif job['status'] != 'Active' %}
+                    <div class="alert alert-secondary mb-0">
+                        <i class="bi bi-lock me-2"></i>This job vacancy is closed and is no longer accepting applications.
+                    </div>
+                {% else %}
+                    <h3 class="h5 fw-bold text-navy mb-3">Apply for {{ job['title'] }}</h3>
+                    <form method="POST" action="{{ url_for('seeker.apply_job', job_id=job['id']) }}" novalidate>
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.cover_letter.label(class="form-label fw-medium") }}
+                            {{ form.cover_letter(class="form-control" + (" is-invalid" if form.cover_letter.errors else ""), rows="5", placeholder="Briefly highlight your relevant skills, projects, and why you're excited about this role...", **{"data-max-chars": "2500", "data-counter-target": "coverLetterCount"}) }}
+                            <div class="d-flex justify-content-between mt-1">
+                                <small class="text-muted">Minimum 20 characters.</small>
+                                <small id="coverLetterCount" class="text-muted">0 / 2500 characters</small>
+                            </div>
+                            {% for err in form.cover_letter.errors %}
+                                <div class="invalid-feedback d-block">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                {{ form.resume_link.label(class="form-label fw-medium") }}
+                                {{ form.resume_link(class="form-control" + (" is-invalid" if form.resume_link.errors else ""), placeholder="https://github.com/username or Drive link") }}
+                                {% for err in form.resume_link.errors %}
+                                    <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.expected_salary.label(class="form-label fw-medium") }}
+                                {{ form.expected_salary(class="form-control" + (" is-invalid" if form.expected_salary.errors else ""), placeholder="e.g., ₹8,00,000 / year") }}
+                                {% for err in form.expected_salary.errors %}
+                                    <div class="invalid-feedback">{{ err }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {{ form.submit(class="btn btn-navy px-4 py-2") }}
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="portal-card p-4 mb-4">
+                <h3 class="h6 fw-bold text-navy text-uppercase mb-3">About the Employer</h3>
+                <p class="fw-semibold mb-1">{{ job['company_name'] }}</p>
+                <p class="small text-muted mb-2">Recruiter: {{ job['employer_name'] }}</p>
+                {% if job['employer_bio'] %}
+                    <p class="small text-secondary mb-3">{{ job['employer_bio'] }}</p>
+                {% endif %}
+                {% if job['company_website'] %}
+                    <a href="{{ job['company_website'] }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-navy w-100">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Company Website
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if related_jobs %}
+                <div class="portal-card p-4">
+                    <h3 class="h6 fw-bold text-navy text-uppercase mb-3">Similar Openings</h3>
+                    <div class="d-grid gap-3">
+                        {% for rel in related_jobs %}
+                            <a href="{{ url_for('public.job_detail', job_id=rel['id']) }}" class="text-decoration-none border rounded-3 p-3 d-block">
+                                <div class="fw-semibold text-navy">{{ rel['title'] }}</div>
+                                <div class="small text-muted">{{ rel['company_name'] }} &bull; {{ rel['location'] }}</div>
+                                <div class="small text-primary mt-1">{{ rel['salary_range'] }}</div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

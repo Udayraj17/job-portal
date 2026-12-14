@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Applicant Details - {{ application['applicant_name'] }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ url_for('employer.dashboard') }}">Employer Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('employer.job_applicants', job_id=application['job_id']) }}">{{ application['job_title'] }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ application['applicant_name'] }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Applicant Info -->
+        <div class="col-lg-7">
+            <div class="portal-card p-4 p-md-5 mb-4">
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 section-title mb-1">{{ application['applicant_name'] }}</h1>
+                        <p class="text-muted small mb-0">
+                            Applied for <strong>{{ application['job_title'] }}</strong> &bull; {{ application['company_name'] }}
+                        </p>
+                    </div>
+                    <span class="badge {{ application['status']|status_badge }} px-3 py-2">{{ application['status'] }}</span>
+                </div>
+
+                <div class="row g-3 p-3 rounded-3 bg-light small mb-4">
+                    <div class="col-sm-6">
+                        <div class="text-muted">Email</div>
+                        <div class="fw-semibold">{{ application['applicant_email'] }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Phone</div>
+                        <div class="fw-semibold">{{ application['applicant_phone'] or 'Not provided' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Location</div>
+                        <div class="fw-semibold">{{ application['applicant_location'] or 'Not provided' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Experience</div>
+                        <div class="fw-semibold">{{ application['applicant_experience'] or 'Not provided' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Education</div>
+                        <div class="fw-semibold">{{ application['applicant_education'] or 'Not provided' }}</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="text-muted">Expected Salary</div>
+                        <div class="fw-semibold">{{ application['expected_salary'] or 'Not specified' }}</div>
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold text-navy text-uppercase mb-2">Candidate Bio</h2>
+                <p class="small text-secondary mb-4">{{ application['applicant_bio'] or 'No bio provided.' }}</p>
+
+                <h2 class="h6 fw-bold text-navy text-uppercase mb-2">Skills</h2>
+                <div class="mb-4">
+                    {% for skill in application['applicant_skills']|split_skills %}
+                        <span class="skill-pill">{{ skill }}</span>
+                    {% else %}
+                        <span class="small text-muted">No skills listed.</span>
+                    {% endfor %}
+                </div>
+
+                <h2 class="h6 fw-bold text-navy text-uppercase mb-2">Cover Letter</h2>
+                <div class="p-3 border rounded-3 bg-light small text-dark mb-4" style="white-space: pre-line;">{{ application['cover_letter'] }}</div>
+
+                {% set resume = application['resume_link'] or application['applicant_resume_url'] %}
+                {% if resume %}
+                    <a href="{{ resume }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-navy btn-sm">
+                        <i class="bi bi-file-earmark-text me-1"></i>Open Resume / Portfolio Link
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Status Update Panel -->
+        <div class="col-lg-5">
+            <div class="portal-card p-4">
+                <h2 class="h5 fw-bold text-navy mb-3">Update Application Status</h2>
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.status.label(class="form-label fw-medium") }}
+                        {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+                        {% for err in form.status.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="mb-4">
+                        {{ form.employer_notes.label(class="form-label fw-medium") }}
+                        {{ form.employer_notes(class="form-control" + (" is-invalid" if form.employer_notes.errors else ""), rows="4", placeholder="Add interview schedule, review notes, or decision feedback visible to the candidate...") }}
+                        {% for err in form.employer_notes.errors %}
+                            <div class="invalid-feedback">{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-navy") }}
+                        <a href="{{ url_for('employer.job_applicants', job_id=application['job_id']) }}" class="btn btn-outline-secondary">Back to Job Applicants</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

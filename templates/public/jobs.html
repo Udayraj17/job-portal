@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 section-title mb-1">Browse Open Positions</h1>
+            <p class="text-muted small mb-0">Showing {{ jobs|length }} of {{ total_jobs }} active job{{ 's' if total_jobs != 1 else '' }}</p>
+        </div>
+        {% if filters.q or filters.location or filters.job_type or filters.category or filters.experience %}
+            <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-x-circle me-1"></i>Clear Filters
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="portal-card p-3 p-md-4 mb-4">
+        <form method="GET" action="{{ url_for('public.browse_jobs') }}" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-navy">Keyword</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Title, skill, or company...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-navy">Location</label>
+                <input type="text" name="location" value="{{ filters.location }}" class="form-control" placeholder="City or Remote" list="locationOptions">
+                <datalist id="locationOptions">
+                    {% for loc in filter_options.locations %}
+                        <option value="{{ loc }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-navy">Job Type</label>
+                <select name="job_type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for jt in filter_options.job_types %}
+                        <option value="{{ jt }}" {% if filters.job_type == jt %}selected{% endif %}>{{ jt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-navy">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in filter_options.categories %}
+                        <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-navy">Experience</label>
+                <select name="experience" class="form-select">
+                    <option value="">Any Level</option>
+                    {% for exp in filter_options.experiences %}
+                        <option value="{{ exp }}" {% if filters.experience == exp %}selected{% endif %}>{{ exp }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-navy px-4">
+                    <i class="bi bi-funnel me-1"></i>Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Job Listings Grid -->
+    <div class="row g-4">
+        {% for job in jobs %}
+            <div class="col-md-6 col-lg-4">
+                <div class="portal-card job-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="company-avatar">{{ job['company_name'][0]|upper }}</div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge bg-primary bg-opacity-10 text-primary">{{ job['job_type'] }}</span>
+                                {% if job['id'] in applied_job_ids %}
+                                    <span class="badge bg-success"><i class="bi bi-check2 me-1"></i>Applied</span>
+                                {% endif %}
+                            </div>
+                            <h2 class="h5 fw-bold text-navy mb-1">
+                                <a href="{{ url_for('public.job_detail', job_id=job['id']) }}" class="text-decoration-none text-navy">
+                                    {{ job['title'] }}
+                                </a>
+                            </h2>
+                            <div class="small text-muted fw-medium">{{ job['company_name'] }}</div>
+                        </div>
+                    </div>
+
+                    <div class="small text-muted mb-3 d-flex flex-column gap-1">
+                        <span><i class="bi bi-geo-alt me-1 text-primary"></i>{{ job['location'] }}</span>
+                        <span><i class="bi bi-cash-stack me-1 text-success"></i>{{ job['salary_range'] }}</span>
+                        <span><i class="bi bi-award me-1 text-secondary"></i>{{ job['experience_level'] }}</span>
+                    </div>
+
+                    <p class="small text-muted mb-3">
+                        {{ job['description'][:120] }}{% if job['description']|length > 120 %}...{% endif %}
+                    </p>
+
+                    <div class="mb-3">
+                        {% for skill in (job['skills_required']|split_skills)[:4] %}
+                            <span class="skill-pill">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">{{ job['category'] }}</span>
+                        <a href="{{ url_for('public.job_detail', job_id=job['id']) }}" class="btn btn-sm btn-navy">
+                            View &amp; Apply
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="portal-card p-5 text-center">
+                    <i class="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+                    <h4 class="text-navy fw-bold">No Matching Jobs Found</h4>
+                    <p class="text-muted mb-3">Try adjusting your search keywords or clearing your active filters.</p>
+                    <a href="{{ url_for('public.browse_jobs') }}" class="btn btn-navy">Show All Active Jobs</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+        <nav aria-label="Job search pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('public.browse_jobs', q=filters.q, location=filters.location, job_type=filters.job_type, category=filters.category, experience=filters.experience, page=page-1) }}">Previous</a>
+                </li>
+                {% for p in range(1, total_pages + 1) %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('public.browse_jobs', q=filters.q, location=filters.location, job_type=filters.job_type, category=filters.category, experience=filters.experience, page=p) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+                <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('public.browse_jobs', q=filters.q, location=filters.location, job_type=filters.job_type, category=filters.category, experience=filters.experience, page=page+1) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="h3 section-title mb-1">Employer Dashboard</h1>
+            <p class="text-muted small mb-0">
+                {{ g.user['company_name'] or g.user['full_name'] }} &bull; Manage job vacancies and review applicants
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('employer.all_applications') }}" class="btn btn-outline-navy btn-sm px-3">
+                <i class="bi bi-people me-1"></i>All Applications
+            </a>
+            <a href="{{ url_for('employer.create_job') }}" class="btn btn-navy btn-sm px-3">
+                <i class="bi bi-plus-circle me-1"></i>Post New Job
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="small text-muted fw-medium">Total Jobs Posted</div>
+                <div class="stat-value">{{ stats.total_jobs }}</div>
+                <div class="small text-muted">{{ stats.active_jobs }} Active &bull; {{ stats.closed_jobs }} Closed</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-accent">
+                <div class="small text-muted fw-medium">Total Applications</div>
+                <div class="stat-value">{{ stats.total_applications }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-warning">
+                <div class="small text-muted fw-medium">Pending Review</div>
+                <div class="stat-value">{{ stats.pending_applications }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-success">
+                <div class="small text-muted fw-medium">Shortlisted / Accepted</div>
+                <div class="stat-value">{{ stats.shortlisted_applications + stats.accepted_applications }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Posted Jobs Table -->
+    <div class="portal-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-navy mb-0">Your Job Vacancies</h2>
+            <a href="{{ url_for('employer.create_job') }}" class="btn btn-sm btn-outline-navy">+ Add Vacancy</a>
+        </div>
+
+        {% if jobs %}
+            <div class="table-responsive">
+                <table class="table table-hover table-navy align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Job Title</th>
+                            <th>Type &amp; Location</th>
+                            <th>Status</th>
+                            <th>Applicants</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('public.job_detail', job_id=job['id']) }}" class="fw-semibold text-navy text-decoration-none">
+                                        {{ job['title'] }}
+                                    </a>
+                                    <div class="small text-muted">{{ job['category'] }} &bull; {{ job['salary_range'] }}</div>
+                                </td>
+                                <td class="small">
+                                    <div>{{ job['job_type'] }}</div>
+                                    <div class="text-muted">{{ job['location'] }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge {{ job['status']|status_badge }}">{{ job['status'] }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('employer.job_applicants', job_id=job['id']) }}" class="btn btn-sm btn-light border">
+                                        <i class="bi bi-people me-1"></i>{{ job['applicant_count'] }}
+                                    </a>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                        <a href="{{ url_for('employer.edit_job', job_id=job['id']) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form method="POST" action="{{ url_for('employer.toggle_job_status', job_id=job['id']) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                {{ 'Close' if job['status'] == 'Active' else 'Reopen' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('employer.delete_job', job_id=job['id']) }}" class="d-inline" data-confirm="Delete '{{ job['title'] }}' and all associated applications?">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <p class="text-muted mb-3">You haven't posted any job vacancies yet.</p>
+                <a href="{{ url_for('employer.create_job') }}" class="btn btn-navy">Post Your First Job</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Applications Received -->
+    <div class="portal-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-navy mb-0">Recent Applications Received</h2>
+            <a href="{{ url_for('employer.all_applications') }}" class="small fw-semibold text-decoration-none">View All</a>
+        </div>
+
+        {% if recent_applications %}
+            <div class="table-responsive">
+                <table class="table table-hover table-navy align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Applied For</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th class="text-end">Review</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in recent_applications %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-navy">{{ app['applicant_name'] }}</div>
+                                    <div class="small text-muted">{{ app['applicant_email'] }}</div>
+                                </td>
+                                <td class="small fw-medium">{{ app['job_title'] }}</td>
+                                <td><span class="badge {{ app['status']|status_badge }}">{{ app['status'] }}</span></td>
+                                <td class="small text-muted">{{ app['applied_at'].strftime('%Y-%m-%d') if app['applied_at'] is not string else app['applied_at'][:10] }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('employer.application_detail', app_id=app['id']) }}" class="btn btn-sm btn-outline-navy">
+                                        Inspect &amp; Update
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted small mb-0">No applications have been received yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

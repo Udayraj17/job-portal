@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="portal-card p-4 h-100 bg-navy text-white">
+                <h1 class="h3 fw-bold mb-3">Get in Touch</h1>
+                <p class="text-light opacity-75 small mb-4">
+                    Have questions about posting jobs, managing applications, or using CareerConnect? Send us a message and our support team will assist you.
+                </p>
+                <div class="d-grid gap-3 small">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-geo-alt-fill text-info fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Office Address</div>
+                            <div class="opacity-75">Department of Computer Science &amp; Engineering, Bengaluru, India</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-envelope-fill text-info fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Email Support</div>
+                            <div class="opacity-75">support@careerconnect.local</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-clock-fill text-info fs-5"></i>
+                        <div>
+                            <div class="fw-semibold">Support Hours</div>
+                            <div class="opacity-75">Monday – Friday, 9:00 AM – 6:00 PM IST</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="portal-card p-4">
+                <h2 class="h4 section-title mb-3">Send Us a Message</h2>
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ form.name.label(class="form-label fw-medium") }}
+                            {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Enter your full name") }}
+                            {% for err in form.name.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email.label(class="form-label fw-medium") }}
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+                            {% for err in form.email.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.subject.label(class="form-label fw-medium") }}
+                            {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else ""), placeholder="How can we help?") }}
+                            {% for err in form.subject.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.message.label(class="form-label fw-medium") }}
+                            {{ form.message(class="form-control" + (" is-invalid" if form.message.errors else ""), rows="5", placeholder="Write your message here...") }}
+                            {% for err in form.message.errors %}
+                                <div class="invalid-feedback">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-12">
+                            {{ form.submit(class="btn btn-navy px-4") }}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
